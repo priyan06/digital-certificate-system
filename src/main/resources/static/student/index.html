@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard — SXIT Certificates</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="stylesheet" href="/css/student-dashboard.css"/>
+  <link rel="stylesheet" href="/css/data-grid.css"/>
+</head>
+<body class="student-theme">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="/images/college-logo.svg" alt="Logo"/>
+      <div>
+        <div class="title" id="sidebarCollege">SXIT Certificates</div>
+        <div class="role-tag">Student Portal</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Certificate Catalog (15)</span>
+      </button>
+      <button class="nav-item" data-view="requests">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>My Requests</span>
+      </button>
+      <button class="nav-item" data-view="issued">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Issued Certificates</span>
+      </button>
+      <button class="nav-item" data-view="rejected">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+        <span>Rejected Requests</span>
+      </button>
+      <button class="nav-item" data-view="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        <span>My Profile &amp; Password</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-name" id="studentName">Student</div>
+      <div class="user-email" id="studentEmail"></div>
+      <button class="btn btn-outline-light btn-sm btn-block" id="logoutBtn">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="stu-topbar-title">
+          <h2 id="pageTitle">Dashboard</h2>
+          <p class="stu-topbar-sub" id="pageSubtitle">Welcome back! Track your certificate requests and downloads.</p>
+        </div>
+      </div>
+      <div class="stu-topbar-right">
+        <span class="stu-date-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="stuHeaderDate"></span>
+        </span>
+        <button type="button" class="stu-notif-btn" id="stuNotifBtn" title="Recent updates" aria-label="Recent updates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="stu-notif-badge hidden" id="stuNotifBadge">0</span>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="StudentApp.switchView('catalog')">+ Request Certificate</button>
+      </div>
+    </header>
+
+    <main class="content-wrap">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view-section active">
+        <div id="stuDashError" class="alert alert-danger" style="display:none;"></div>
+
+        <!-- 4 Primary Statistics -->
+        <div class="stu-kpi-grid" id="studentKpis">
+          <div class="stu-kpi-card"><div><div class="stu-kpi-label">Total Requests</div><div class="stu-kpi-value">—</div></div></div>
+          <div class="stu-kpi-card"><div><div class="stu-kpi-label">In Progress</div><div class="stu-kpi-value">—</div></div></div>
+          <div class="stu-kpi-card"><div><div class="stu-kpi-label">Action Required</div><div class="stu-kpi-value">—</div></div></div>
+          <div class="stu-kpi-card"><div><div class="stu-kpi-label">Issued Certificates</div><div class="stu-kpi-value">—</div></div></div>
+        </div>
+
+        <!-- Certificate Request Progress (5-stage horizontal tracker) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Certificate Request Progress</h3>
+              <p class="stu-card-sub" id="stuProgressMeta">Live stage tracking for your latest certificate request</p>
+            </div>
+            <div class="stu-progress-header-right">
+              <select class="stu-progress-select" id="stuProgressSelect" style="display:none;" aria-label="Select request to track"></select>
+              <button type="button" class="btn btn-outline btn-sm" id="stuProgressViewBtn" style="display:none;">View Details</button>
+            </div>
+          </div>
+          <div id="stuProgressBody">
+            <div class="empty-state" style="padding:20px;">Loading progress...</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="stu-quick-actions">
+          <button type="button" class="stu-qa-btn primary" onclick="StudentApp.switchView('catalog')">
+            <span class="stu-qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+            <span>Request New Certificate</span>
+          </button>
+          <button type="button" class="stu-qa-btn" onclick="StudentApp.switchView('catalog')">
+            <span class="stu-qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>
+            <span>Browse Certificate Catalog</span>
+          </button>
+          <button type="button" class="stu-qa-btn" onclick="StudentApp.switchView('issued')">
+            <span class="stu-qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg></span>
+            <span>View Issued Certificates</span>
+          </button>
+        </div>
+
+        <!-- Recent Certificate Requests + Recent Updates -->
+        <div class="stu-main-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3>Recent Certificate Requests</h3>
+                <p class="stu-card-sub">Your latest 5 submitted requests</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="StudentApp.switchView('requests')">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Request Number</th><th>Certificate Type</th><th>Submitted Date</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="stuRecentBody">
+                  <tr><td colspan="5" class="empty-state">Loading recent requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="stuUpdatesCard" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3>Recent Updates</h3>
+                <p class="stu-card-sub">Latest approvals, messages, and status changes</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="StudentApp.switchView('requests')">View All</button>
+            </div>
+            <div class="stu-updates-list" id="stuUpdatesList">
+              <div class="empty-state" style="padding:20px;">Loading updates...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATALOG -->
+      <section id="view-catalog" class="view-section">
+        <div class="alert alert-info">
+          Select any of the 15 predefined college certificates. Your profile details are auto-populated automatically. You can preview the certificate before submitting.
+        </div>
+        <div class="cat-toolbar">
+          <div class="cat-search-row">
+            <div class="dg-search-wrap">
+              <svg class="dg-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="dg-search-input" id="catSearch" placeholder="Search certificates by name..."/>
+              <button type="button" class="dg-search-clear" id="catSearchClear" title="Clear search">&times;</button>
+            </div>
+            <div class="cat-result-meta">
+              <span id="catResultCount">Showing 15 of 15 certificates</span>
+              <button type="button" class="btn btn-outline btn-sm" id="catClearFilters" style="display:none;">Clear Filters</button>
+            </div>
+          </div>
+          <div class="cat-pills" id="catPills"></div>
+        </div>
+        <div class="catalog-grid" id="stuCatalogGrid"></div>
+      </section>
+
+      <!-- MY REQUESTS -->
+      <section id="view-requests" class="view-section">
+        <div class="card">
+          <div class="card-header"><h3>All My Certificate Requests</h3></div>
+          <div id="stuRequestsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ISSUED -->
+      <section id="view-issued" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Issued Certificates</h3>
+              <p class="stu-card-sub">Search, filter, sort, preview, verify, and download your official certificates</p>
+            </div>
+          </div>
+
+          <div class="dg-root">
+            <div class="dg-toolbar">
+              <div class="dg-toolbar-left">
+                <div class="dg-search-wrap">
+                  <svg class="dg-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" class="dg-search-input" id="icSearch" placeholder="Search certificate #, type, name..."/>
+                  <button type="button" class="dg-search-clear" id="icSearchClear" title="Clear search">&times;</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="icFilterToggle">
+                  Filters <span class="dg-filter-badge" id="icFilterCount" style="display:none;">0</span>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" id="icClearFilters" style="display:none;">Clear Filters</button>
+              </div>
+              <div class="dg-toolbar-right">
+                <select class="ic-sort-select" id="icSortSelect" aria-label="Sort certificates">
+                  <option value="issuedAt:desc">Issue Date (Newest First)</option>
+                  <option value="issuedAt:asc">Issue Date (Oldest First)</option>
+                  <option value="certificateNumber:asc">Certificate # (A–Z)</option>
+                  <option value="certificateNumber:desc">Certificate # (Z–A)</option>
+                  <option value="certificateTypeName:asc">Certificate Type (A–Z)</option>
+                  <option value="certificateTypeName:desc">Certificate Type (Z–A)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="dg-filter-panel" id="icFilterPanel">
+              <div class="dg-filter-grid">
+                <div class="dg-filter-field">
+                  <label>Issue Date (Range)</label>
+                  <div class="dg-date-range">
+                    <input type="date" id="icFromDate" title="From Date"/>
+                    <input type="date" id="icToDate" title="To Date"/>
+                  </div>
+                </div>
+                <div class="dg-filter-field">
+                  <label>Status</label>
+                  <select id="icStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="ISSUED">Issued</option>
+                    <option value="REVOKED">Revoked</option>
+                  </select>
+                </div>
+              </div>
+              <div class="dg-filter-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="icPanelReset">Reset Filters</button>
+                <button type="button" class="btn btn-primary btn-sm" id="icPanelApply">Apply Filters</button>
+              </div>
+            </div>
+
+            <div id="icErrorBox" class="alert alert-danger" style="display:none;"></div>
+            <div id="stuIssuedGrid" class="issued-gallery-grid"></div>
+
+            <div class="dg-footer">
+              <div class="dg-footer-left">
+                <label class="dg-pagesize-wrap">
+                  <span>Cards per page:</span>
+                  <select class="dg-pagesize-select" id="icPageSize">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                </label>
+                <span id="icInfo">Showing 0–0 of 0 certificates</span>
+              </div>
+              <div class="dg-pager" id="icPager"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REJECTED -->
+      <section id="view-rejected" class="view-section">
+        <div class="alert alert-warn">
+          Rejected requests are permanently read-only. You can review the rejection reason, timeline, and conversation history, or submit a brand-new request from the Certificate Catalog.
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Rejected Certificate Requests</h3></div>
+          <div id="stuRejectedGrid"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="view-profile" class="view-section">
+        <div class="form-row">
+          <div class="card">
+            <div class="card-header"><h3>My Profile</h3></div>
+            <form id="profileForm">
+              <div class="form-group"><label>Registration Number</label><input id="pfRegNo" readonly/></div>
+              <div class="form-group"><label>Email Address</label><input id="pfEmail" readonly/></div>
+              <div class="form-group"><label>Full Name *</label><input id="pfName" required/></div>
+              <div class="form-group"><label>Mobile Number</label><input id="pfMobile"/></div>
+              <div class="form-row">
+                <div class="form-group"><label>Department</label><input id="pfDept" readonly/></div>
+                <div class="form-group"><label>Course</label><input id="pfCourse" readonly/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Academic Year</label><input id="pfYear" readonly/></div>
+                <div class="form-group"><label>Admission Year</label><input id="pfAdmYear" readonly/></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Change Password</h3></div>
+            <form id="changePwdForm">
+              <div class="form-group"><label>Current Password *</label><input type="password" id="cpCurrent" required/></div>
+              <div class="form-group"><label>New Password * (8+ chars, upper, lower, digit, symbol)</label><input type="password" id="cpNew" required minlength="8"/></div>
+              <button type="submit" class="btn btn-success">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- REQUEST FORM MODAL -->
+<div class="modal-backdrop" id="requestFormModal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3 id="rfModalTitle">Request Certificate</h3>
+      <button class="modal-close" onclick="StudentApp.closeModal('requestFormModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="card" style="background:#f8fafc; padding:14px; margin-bottom:14px;">
+        <h4 style="margin:0 0 8px;">Auto-Populated Student Information</h4>
+        <div class="detail-grid" id="rfStudentInfo"></div>
+      </div>
+      <form id="submitReqForm">
+        <input type="hidden" id="rfTypeId"/>
+        <div id="rfDynamicFields"></div>
+      </form>
+      <div id="rfPreviewWrap" style="display:none; margin-top:16px;">
+        <h4>Certificate Preview</h4>
+        <iframe id="rfPreviewFrame" class="preview-frame" title="Preview"></iframe>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="StudentApp.closeModal('requestFormModal')">Cancel</button>
+      <button class="btn btn-outline" id="rfPreviewBtn">Preview Certificate</button>
+      <button class="btn btn-primary" id="rfSubmitBtn">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- REQUEST DETAIL MODAL -->
+<div class="modal-backdrop" id="stuReqDetailModal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3 id="stuReqModalTitle">Request Details</h3>
+      <button class="modal-close" onclick="StudentApp.closeModal('stuReqDetailModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="stuReqModalBody"></div>
+    <div class="modal-footer" id="stuReqModalFooter"></div>
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3 id="previewModalTitle">Certificate Preview</h3>
+      <button class="modal-close" onclick="StudentApp.closeModal('previewModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <iframe id="globalPreviewFrame" class="preview-frame" title="Preview"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/data-grid.js"></script>
+<script src="/js/student.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="College Crest">
+  <circle cx="60" cy="60" r="56" fill="#13294b" stroke="#c9a227" stroke-width="5"/>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <path d="M60 22 L88 34 L84 68 C81 84 70 94 60 99 C50 94 39 84 36 68 L32 34 Z" fill="#1d3b6b" stroke="#f8e5a0" stroke-width="2"/>
+  <path d="M44 50 L60 42 L76 50 L60 58 Z" fill="#c9a227"/>
+  <rect x="50" y="61" width="20" height="16" rx="2" fill="#f8e5a0" opacity="0.92"/>
+  <line x1="60" y1="61" x2="60" y2="77" stroke="#13294b" stroke-width="1.5"/>
+</svg>

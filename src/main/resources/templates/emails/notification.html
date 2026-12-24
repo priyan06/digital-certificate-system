@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:28px 12px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;">
+                <tr>
+                    <td style="background:#13294b;padding:22px 28px;color:#ffffff;">
+                        <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#f8d66d;margin-bottom:4px;" th:text="${collegeName}">College Name</div>
+                        <div style="font-size:19px;font-weight:bold;" th:text="${title}">Notification</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:26px 28px;">
+                        <p style="margin:0 0 12px 0;font-size:15px;">Dear <strong th:text="${recipientName}">User</strong>,</p>
+                        <p style="margin:0 0 16px 0;font-size:14px;line-height:1.6;color:#334155;" th:text="${message}">Message body</p>
+
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" th:if="${requestNumber != null}" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:16px;">
+                            <tr><td style="padding:12px 16px;font-size:13px;line-height:1.7;">
+                                <div><strong>Request Number:</strong> <span th:text="${requestNumber}"></span></div>
+                                <div th:if="${studentName != null}"><strong>Student:</strong> <span th:text="${studentName}"></span> (<span th:text="${registrationNumber}"></span>)</div>
+                                <div th:if="${certificateType != null}"><strong>Certificate Type:</strong> <span th:text="${certificateType}"></span></div>
+                            </td></tr>
+                        </table>
+
+                        <div th:if="${highlightValue != null}" style="background:#fffbeb;border-left:4px solid #c9a227;padding:12px 16px;border-radius:4px;margin-bottom:18px;font-size:13.5px;">
+                            <div style="font-size:11px;text-transform:uppercase;color:#92400e;font-weight:bold;margin-bottom:4px;" th:text="${highlightLabel}">Details</div>
+                            <div style="color:#1e293b;white-space:pre-line;" th:text="${highlightValue}"></div>
+                        </div>
+
+                        <p th:if="${ctaUrl != null}" style="margin:22px 0 8px 0;">
+                            <a th:href="${ctaUrl}" th:text="${ctaLabel != null ? ctaLabel : 'Open Portal'}"
+                               style="display:inline-block;background:#254ed8;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:11px 22px;border-radius:6px;">Open Portal</a>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+                        <div th:text="${collegeName}">College Name</div>
+                        <div th:text="${collegeAddress}">Address</div>
+                        <div style="margin-top:6px;">This is an automated email from the Digital Certificate System.</div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

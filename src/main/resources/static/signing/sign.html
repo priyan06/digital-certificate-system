@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Authorized Staff Certificate Signing</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="standalone-shell">
+  <header class="standalone-header">
+    <div style="max-width:1040px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div class="brand-row">
+        <img src="/images/college-logo.svg" alt="College Crest"/>
+        <div>
+          <div class="brand-title" id="signCollegeName">College Certificate Authority</div>
+          <div class="brand-sub" id="signCollegeAddress">Secure Authorized Staff Signing Portal (No Login Required)</div>
+        </div>
+      </div>
+      <span class="badge badge-warn">Single-Use Secure Link</span>
+    </div>
+  </header>
+
+  <main class="standalone-container">
+    <div id="loadingBox" class="card" style="text-align:center; padding:48px;">
+      <h3>Validating secure signing link...</h3>
+      <p style="color:var(--text-muted);">Please wait while we load the assigned certificate.</p>
+    </div>
+
+    <div id="invalidBox" class="card" style="display:none; text-align:center; padding:40px;">
+      <div class="verify-banner invalid">
+        <h2>Signing Link Unavailable</h2>
+        <p id="invalidReason" style="margin:0;"></p>
+      </div>
+    </div>
+
+    <div id="doneBox" class="card" style="display:none; text-align:center; padding:40px;">
+      <div id="doneBanner" class="verify-banner valid">
+        <h2 id="doneHeading">Action Recorded</h2>
+        <p id="doneMessage" style="margin:0;"></p>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.88rem;">You may safely close this browser window now. This signing link has been permanently invalidated.</p>
+    </div>
+
+    <div id="signingWorkspace" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h3>Assigned Certificate Details</h3>
+          <span class="badge badge-info" id="signOrderBadge">Signatory</span>
+        </div>
+        <div class="detail-grid" id="signDetailsGrid"></div>
+        <div style="margin-top:10px; font-size:0.8rem; color:var(--text-muted);">
+          Link expires: <strong id="signExpiresAt"></strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Certificate Preview</h3>
+        </div>
+        <iframe id="signPreviewFrame" class="preview-frame" title="Certificate Preview"></iframe>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Electronic Handwritten Signature</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="clearSigBtn">Clear &amp; Redraw</button>
+        </div>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
+          Please draw your handwritten signature in the box below using your mouse, trackpad, or touch screen.
+          <em>Note: This captures an electronic handwritten signature associated with this request.</em>
+        </p>
+        <div class="sig-pad-wrap">
+          <canvas id="signatureCanvas" width="520" height="190"></canvas>
+        </div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label for="signComments">Optional Approval Comments</label>
+          <input type="text" id="signComments" placeholder="e.g., Verified against departmental records"/>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;">
+          <button type="button" class="btn btn-success" id="approveBtn">Approve &amp; Submit Signature</button>
+          <button type="button" class="btn btn-danger" id="openRejectBtn">Reject Certificate</button>
+        </div>
+
+        <div id="rejectPanel" style="display:none; margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+          <div class="alert alert-danger">
+            Rejecting this certificate will immediately stop the approval workflow and invalidate all remaining signing links.
+          </div>
+          <div class="form-group">
+            <label for="rejectReason">Mandatory Rejection Reason *</label>
+            <textarea id="rejectReason" placeholder="Explain clearly why this certificate is rejected..."></textarea>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-danger" id="confirmRejectBtn">Confirm Rejection</button>
+            <button type="button" class="btn btn-outline" id="cancelRejectBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/signing.js"></script>
+</body>
+</html>

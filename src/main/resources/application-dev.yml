@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    show-sql: false
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    com.college.certsystem: DEBUG

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Public Certificate Verification</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="standalone-shell">
+  <header class="standalone-header">
+    <div style="max-width:960px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div class="brand-row">
+        <img src="/images/college-logo.svg" alt="College Crest"/>
+        <div>
+          <div class="brand-title" id="vCollegeName">College Certificate Verification</div>
+          <div class="brand-sub">Public Authenticity Check — No Login Required</div>
+        </div>
+      </div>
+      <a href="/login" class="btn btn-outline-light btn-sm">Portal Login</a>
+    </div>
+  </header>
+
+  <main class="standalone-container" style="max-width:860px;">
+    <div class="card">
+      <div class="card-header">
+        <h3>Verify an Issued Certificate</h3>
+      </div>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;">
+        Scan the QR code printed on the certificate or enter its unique Certificate Number below to verify authenticity.
+      </p>
+      <form id="verifyForm" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" id="certCodeInput" placeholder="e.g., SXIT-CERT-2026-AB12CD" required style="flex:1; min-width:240px; text-transform:uppercase;"/>
+        <button type="submit" class="btn btn-primary" id="verifyBtn">Verify Certificate</button>
+      </form>
+    </div>
+
+    <div id="verifyResultCard" class="card" style="display:none;">
+      <div id="verifyBanner" class="verify-banner valid">
+        <h2 id="verifyStatusHeading">VALID</h2>
+        <p id="verifyMessage" style="margin:0;"></p>
+      </div>
+      <div id="verifyDetails" class="detail-grid"></div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin:16px 0 0; text-align:center;">
+        For privacy protection, personal contact details, internal comments, and communication logs are never displayed publicly.
+      </p>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/verification.js"></script>
+</body>
+</html>

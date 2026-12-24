@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:28px 12px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;">
+                <tr>
+                    <td style="background:#13294b;padding:22px 28px;color:#ffffff;">
+                        <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#f8d66d;margin-bottom:4px;" th:text="${collegeName}">College Name</div>
+                        <div style="font-size:19px;font-weight:bold;">Authorized Signature Request</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:26px 28px;">
+                        <p style="margin:0 0 12px 0;font-size:15px;">Dear <strong th:text="${signatoryName}">Signatory</strong>,</p>
+                        <p style="margin:0 0 16px 0;font-size:14px;line-height:1.6;color:#334155;" th:text="${message}">You have been requested to review and sign a certificate.</p>
+
+                        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:18px;">
+                            <tr><td style="padding:14px 16px;font-size:13px;line-height:1.8;">
+                                <div><strong>Request Number:</strong> <span th:text="${requestNumber}"></span></div>
+                                <div><strong>Student Name:</strong> <span th:text="${studentName}"></span> (<span th:text="${registrationNumber}"></span>)</div>
+                                <div><strong>Certificate Type:</strong> <span th:text="${certificateType}"></span></div>
+                                <div><strong>Your Role:</strong> Signatory <span th:text="${signatoryOrder}"></span> &mdash; <span th:text="${signatoryDesignation}"></span></div>
+                            </td></tr>
+                        </table>
+
+                        <p style="margin:20px 0;">
+                            <a th:href="${signingUrl}" style="display:inline-block;background:#15803d;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:12px 24px;border-radius:6px;">Open Secure Signing Page</a>
+                        </p>
+
+                        <p style="font-size:12.5px;color:#475569;line-height:1.6;">
+                            No login is required. This secure, single-use link expires in <strong th:text="${expiryHours}">72</strong> hours and is intended exclusively for you. Do not forward this email.
+                        </p>
+                        <p style="font-size:11.5px;color:#64748b;word-break:break-all;">
+                            Direct link: <a th:href="${signingUrl}" th:text="${signingUrl}"></a>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;">
+                        <div th:text="${collegeName}">College Name</div>
+                        <div th:text="${collegeAddress}">Address</div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

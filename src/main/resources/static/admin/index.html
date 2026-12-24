@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Administrator Dashboard — SXIT Certificates</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="stylesheet" href="/css/admin-dashboard.css"/>
+  <link rel="stylesheet" href="/css/data-grid.css"/>
+</head>
+<body class="admin-theme">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="/images/college-logo.svg" alt="Logo"/>
+      <div>
+        <div class="title" id="sidebarCollege">SXIT Certificates</div>
+        <div class="role-tag">Administrator</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="requests">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Certificate Requests</span>
+      </button>
+      <button class="nav-item" data-view="issued">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Issued Certificates</span>
+      </button>
+      <button class="nav-item" data-view="students">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Student Management</span>
+      </button>
+      <button class="nav-item" data-view="templates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        <span>Certificate Templates</span>
+      </button>
+      <button class="nav-item" data-view="emails">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span>Email Audit Logs</span>
+      </button>
+      <button class="nav-item" data-view="audit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>Audit Logs</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-name" id="adminName">Administrator</div>
+      <div class="user-email" id="adminEmail"></div>
+      <button class="btn btn-outline-light btn-sm btn-block" id="logoutBtn">Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title-group">
+          <h2 id="pageTitle">Dashboard</h2>
+          <p class="topbar-subtitle" id="pageSubtitle">Welcome back! Here's your certificate management overview.</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="header-date" id="headerCurrentDate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="headerDateText"></span>
+        </span>
+        <button type="button" class="notif-btn" id="notifBellBtn" title="Requests requiring attention" aria-label="Actionable requests">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="notif-badge hidden" id="notifCountBadge">0</span>
+        </button>
+        <a href="/verify" target="_blank" class="verify-header-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Public Verification</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="content-wrap">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view-section active">
+        <div id="dashboardErrorBox" class="alert alert-danger" style="display:none;"></div>
+
+        <!-- 1. Four Primary KPI Cards -->
+        <div class="primary-kpi-grid" id="adminKpis">
+          <div class="saas-kpi-card"><div class="saas-kpi-meta"><span class="saas-kpi-label">Total Students</span><span class="saas-kpi-value">—</span></div></div>
+          <div class="saas-kpi-card"><div class="saas-kpi-meta"><span class="saas-kpi-label">Total Requests</span><span class="saas-kpi-value">—</span></div></div>
+          <div class="saas-kpi-card"><div class="saas-kpi-meta"><span class="saas-kpi-label">Pending Requests</span><span class="saas-kpi-value">—</span></div></div>
+          <div class="saas-kpi-card"><div class="saas-kpi-meta"><span class="saas-kpi-label">Issued Certificates</span><span class="saas-kpi-value">—</span></div></div>
+        </div>
+
+        <!-- 2. Certificate Workflow Overview (Main Highlight) -->
+        <div class="card workflow-card">
+          <div class="card-header">
+            <div>
+              <h3>Certificate Workflow Overview</h3>
+              <p class="card-subtitle">Click any stage to view and manage matching certificate requests. Rejected requests are tracked separately below.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshDashBtn">Refresh</button>
+          </div>
+          <div class="workflow-pipeline" id="workflowPipeline"></div>
+        </div>
+
+        <!-- 3. Analytics Section (Two-Column) -->
+        <div class="analytics-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3>Monthly Certificate Requests</h3>
+                <p class="card-subtitle">Submitted request volume over the last 6 months</p>
+              </div>
+            </div>
+            <div class="chart-stage">
+              <canvas id="chartMonthly"></canvas>
+              <div id="monthlyTooltip" class="chart-tooltip"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3>Request Status Distribution</h3>
+                <p class="card-subtitle">Live breakdown across active and completed stages</p>
+              </div>
+            </div>
+            <div class="donut-layout">
+              <div class="donut-canvas-wrap">
+                <canvas id="chartStatus"></canvas>
+              </div>
+              <ul class="status-legend" id="statusLegend"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Processing Overview -->
+        <div class="processing-grid" id="processingOverview" style="margin-top:18px;"></div>
+
+        <!-- 5. Requires Your Attention -->
+        <div class="card" id="attentionCard" style="display:none;">
+          <div class="card-header">
+            <div>
+              <h3>Requires Your Attention</h3>
+              <p class="card-subtitle">Newly submitted requests, items under review, and certificates awaiting final issuance</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="AdminApp.filterRequestsByStatus('')">Open Queue</button>
+          </div>
+          <div class="attention-list" id="attentionList"></div>
+        </div>
+
+        <!-- 6. Recent Certificate Requests (Latest 10) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>Recent Certificate Requests</h3>
+              <p class="card-subtitle">Latest 10 certificate requests submitted across the college</p>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <div class="table-search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="recentSearchInput" placeholder="Search recent requests..."/>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="AdminApp.filterRequestsByStatus('')">View All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Request Number</th>
+                  <th>Student Name</th>
+                  <th>Certificate Type</th>
+                  <th>Submitted Date</th>
+                  <th>Current Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentRequestsBody">
+                <tr><td colspan="6" class="dash-state">Loading recent requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- REQUESTS -->
+      <section id="view-requests" class="view-section">
+        <div class="card">
+          <div class="card-header"><h3>All Certificate Requests</h3></div>
+          <div id="requestsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ISSUED CERTIFICATES -->
+      <section id="view-issued" class="view-section">
+        <div class="card">
+          <div class="card-header"><h3>Issued Certificates Registry</h3></div>
+          <div id="issuedGrid"></div>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section id="view-students" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Student Management</h3>
+          </div>
+          <div id="studentsGrid"></div>
+        </div>
+      </section>
+
+      <!-- TEMPLATES (READ-ONLY) -->
+      <section id="view-templates" class="view-section">
+        <div class="alert alert-info">
+          These 15 official college certificate templates are strictly <strong>read-only</strong>. You may customize content for individual requests during Review without modifying the original template.
+        </div>
+        <div class="cat-toolbar">
+          <div class="cat-search-row">
+            <div class="dg-search-wrap">
+              <svg class="dg-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="dg-search-input" id="tplSearch" placeholder="Search templates by name or field..."/>
+              <button type="button" class="dg-search-clear" id="tplSearchClear" title="Clear search">&times;</button>
+            </div>
+            <div class="cat-result-meta">
+              <span id="tplResultCount">Showing 15 of 15 templates</span>
+              <button type="button" class="btn btn-outline btn-sm" id="tplClearFilters" style="display:none;">Clear Filters</button>
+            </div>
+          </div>
+          <div class="cat-pills" id="tplPills"></div>
+        </div>
+        <div class="catalog-grid" id="adminTemplatesGrid"></div>
+      </section>
+
+      <!-- EMAIL DELIVERY HISTORY -->
+      <section id="view-emails" class="view-section">
+        <div class="card">
+          <div class="card-header"><h3>Email Audit Logs</h3></div>
+          <div id="emailsGrid"></div>
+        </div>
+      </section>
+
+      <!-- AUDIT LOGS -->
+      <section id="view-audit" class="view-section">
+        <div class="card">
+          <div class="card-header"><h3>System Audit Log</h3></div>
+          <div id="auditGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="studentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="studentModalTitle">Create Student Account</h3>
+      <button class="modal-close" onclick="AdminApp.closeModal('studentModal')">&times;</button>
+    </div>
+    <form id="studentForm">
+      <div class="modal-body">
+        <input type="hidden" id="stuEditId"/>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Registration Number *</label>
+            <input type="text" id="stuRegNo" required/>
+          </div>
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="stuFullName" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="stuEmail" required/>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input type="text" id="stuMobile"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department *</label>
+            <input type="text" id="stuDept" required/>
+          </div>
+          <div class="form-group">
+            <label>Course *</label>
+            <input type="text" id="stuCourse" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Academic Year *</label>
+            <input type="text" id="stuYear" required placeholder="e.g., 2nd Year"/>
+          </div>
+          <div class="form-group">
+            <label>Admission Year *</label>
+            <input type="number" id="stuAdmYear" required min="1950" max="2100"/>
+          </div>
+        </div>
+        <div class="form-group" id="stuTempPwdGroup">
+          <label>Temporary Password (leave blank to auto-generate)</label>
+          <input type="text" id="stuTempPwd" placeholder="Auto-generated strong password sent via Resend"/>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="AdminApp.closeModal('studentModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveStudentBtn">Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="requestDetailModal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3 id="reqModalTitle">Request Details</h3>
+      <button class="modal-close" onclick="AdminApp.closeModal('requestDetailModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="reqModalBody"></div>
+    <div class="modal-footer" id="reqModalFooter"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3 id="previewModalTitle">Certificate Preview</h3>
+      <button class="modal-close" onclick="AdminApp.closeModal('previewModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <iframe id="globalPreviewFrame" class="preview-frame" title="Preview"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/data-grid.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

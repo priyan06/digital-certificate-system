@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In — Digital Certificate Portal</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <img src="/images/college-logo.svg" alt="College Crest"/>
+      <h1 id="collegeTitle">Digital Certificate Portal</h1>
+      <p>Sign in with your Administrator or Student account</p>
+    </div>
+
+    <div id="authAlert" class="alert alert-danger" style="display:none;"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required placeholder="you@college.edu" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password"/>
+      </div>
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+
+    <div id="forcePwdBox" style="display:none; margin-top:16px;">
+      <div class="alert alert-warn">
+        <strong>First Login Security:</strong> Please change your temporary password before continuing.
+      </div>
+      <form id="forcePwdForm">
+        <div class="form-group">
+          <label for="fpCurrent">Temporary Password</label>
+          <input type="password" id="fpCurrent" required/>
+        </div>
+        <div class="form-group">
+          <label for="fpNew">New Password (8+ chars, upper, lower, digit, symbol)</label>
+          <input type="password" id="fpNew" required minlength="8"/>
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Update Password &amp; Continue</button>
+      </form>
+    </div>
+
+    <div style="text-align:center; margin-top:20px; font-size:0.84rem; color:var(--text-muted);">
+      Need to verify a certificate? <a href="/verify">Public Verification</a>
+      <br/><span style="font-size:0.78rem;">Student accounts are created by the college administrator only.</span>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    Api.ensureCsrf();
+    Api.request('/api/auth/config').then(cfg => {
+      if (cfg.collegeName) document.getElementById('collegeTitle').textContent = cfg.collegeName;
+    }).catch(() => {});
+
+    const params = new URLSearchParams(window.location.search);
+    const alertBox = document.getElementById('authAlert');
+    if (params.get('denied') === 'true') {
+      alertBox.textContent = 'Access denied. Please sign in with the appropriate account.';
+      alertBox.style.display = 'block';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const user = await Api.request('/api/auth/login', {
+          method: 'POST',
+          body: {
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value
+          }
+        });
+        if (user.mustChangePassword) {
+          document.getElementById('loginForm').style.display = 'none';
+          document.getElementById('fpCurrent').value = document.getElementById('password').value;
+          document.getElementById('forcePwdBox').style.display = 'block';
+        } else if (user.role === 'ADMIN') {
+          window.location.href = '/admin';
+        } else {
+          window.location.href = '/student';
+        }
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+
+    document.getElementById('forcePwdForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.style.display = 'none';
+      try {
+        await Api.request('/api/auth/change-password', {
+          method: 'POST',
+          body: {
+            currentPassword: document.getElementById('fpCurrent').value,
+            newPassword: document.getElementById('fpNew').value
+          }
+        });
+        window.location.href = '/student';
+      } catch (err) {
+        alertBox.textContent = err.message;
+        alertBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
