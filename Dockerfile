@@ -14,6 +14,6 @@ COPY --from=build /app/target/digital-certificate-system-1.0.0.jar app.jar
 RUN mkdir -p /app/data/storage && chown -R appuser:appuser /app
 USER appuser
 
-EXPOSE 8080
+EXPOSE 8081
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
