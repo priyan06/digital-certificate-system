@@ -298,15 +298,7 @@ const AdminApp = (() => {
     try {
       const d = await Api.request('/api/admin/dashboard');
 
-      // 1. Update notification bell badge with actionable count
-      const actionable = (d.pendingRequests || 0) + (d.underReviewRequests || 0) + (d.awaitingFinalIssuance || 0);
-      const badge = document.getElementById('notifCountBadge');
-      if (badge) {
-        badge.textContent = actionable > 99 ? '99+' : String(actionable);
-        badge.classList.toggle('hidden', actionable === 0);
-      }
-
-      // 2. Four Primary KPI Cards
+      // Four Primary KPI Cards
       const primaryKpis = [
         { label: 'Total Students', value: d.totalStudents, icon: ICONS.users, color: 'blue' },
         { label: 'Total Requests', value: d.totalRequests, icon: ICONS.fileText, color: 'indigo' },
@@ -535,6 +527,13 @@ const AdminApp = (() => {
         <div class="form-row">
           <div class="card" style="padding:14px;">
             <h4 style="margin:0 0 10px;">Request Communication Chat</h4>
+            ${r.readOnly ? `<div class="alert alert-info" style="margin-bottom:10px; font-size:0.82rem;">${
+              r.status === 'ISSUED'
+                ? 'This certificate request has been completed. Communication is now closed.'
+                : r.status === 'CANCELLED'
+                  ? 'This certificate request has been cancelled. Communication is now closed.'
+                  : 'This certificate request has been rejected. Communication is now closed.'
+            }</div>` : ''}
             <div class="chat-box" id="adminChatBox">
               ${r.messages.length ? r.messages.map(m => `
                 <div class="chat-msg ${m.systemMessage ? 'system' : (m.senderRole === 'ADMIN' ? 'admin' : 'student')}">
@@ -543,11 +542,14 @@ const AdminApp = (() => {
                 </div>
               `).join('') : '<div class="empty-state" style="padding:14px;">No messages yet.</div>'}
             </div>
-            ${!r.rejected ? `
+            ${!r.readOnly ? `
               <div style="display:flex; gap:8px;">
                 <input id="adminChatInput" placeholder="Message student..."/>
                 <button class="btn btn-primary btn-sm" onclick="AdminApp.sendChat(${r.id})">Send</button>
-              </div>` : '<small style="color:var(--danger);">Chat is permanently read-only for rejected requests.</small>'}
+              </div>` : `
+              <div style="display:flex; gap:8px;">
+                <textarea rows="2" disabled readonly placeholder="Communication is closed for this request." style="resize:none; min-height:44px;"></textarea>
+              </div>`}
           </div>
 
           <div class="card" style="padding:14px;">
@@ -1296,18 +1298,6 @@ const AdminApp = (() => {
       if (overlay) overlay.classList.toggle('open');
     });
     if (overlay) overlay.addEventListener('click', closeSidebar);
-
-    const bellBtn = document.getElementById('notifBellBtn');
-    if (bellBtn) {
-      bellBtn.addEventListener('click', () => {
-        const card = document.getElementById('attentionCard');
-        if (document.getElementById('view-dashboard').classList.contains('active') && card && card.style.display !== 'none') {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          filterRequestsByStatus('SUBMITTED');
-        }
-      });
-    }
 
     const refreshBtn = document.getElementById('refreshDashBtn');
     if (refreshBtn) refreshBtn.addEventListener('click', loadDashboard);

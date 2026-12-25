@@ -18,6 +18,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
@@ -25,7 +28,7 @@ import java.util.Map;
 @Service
 public class SignatureService {
 
-    private static final int MAX_SIGNATURE_BYTES = 1_500_000;
+    private static final int MAX_SIGNATURE_BYTES = 2 * 1024 * 1024; // 2 MB
 
     private final TokenService tokenService;
     private final SigningTokenRepository tokenRepository;
@@ -292,12 +295,26 @@ public class SignatureService {
         } catch (IllegalArgumentException e) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid base64 signature data.");
         }
-        if (bytes.length < 100 || bytes.length > MAX_SIGNATURE_BYTES) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Signature image size is invalid. Please redraw your signature.");
+        if (bytes.length < 50 || bytes.length > MAX_SIGNATURE_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Signature image size must be between 50 bytes and 2 MB.");
         }
-        // Verify PNG magic header: 89 50 4E 47
-        if (bytes[0] != (byte) 0x89 || bytes[1] != 0x50 || bytes[2] != 0x4E || bytes[3] != 0x47) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Signature file is not a valid PNG.");
+        // Verify full 8-byte PNG signature: 89 50 4E 47 0D 0A 1A 0A
+        byte[] pngMagic = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        for (int i = 0; i < pngMagic.length; i++) {
+            if (bytes[i] != pngMagic[i]) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Signature file is not a valid PNG image.");
+            }
+        }
+        // Verify actual image content via ImageIO (not just header/MIME)
+        try {
+            BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
+            if (img == null || img.getWidth() < 10 || img.getHeight() < 10 || img.getWidth() > 4000 || img.getHeight() > 4000) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid PNG image dimensions. Please provide a clear signature PNG.");
+            }
+        } catch (ApiException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Unable to decode PNG signature image.");
         }
         return bytes;
     }

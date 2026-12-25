@@ -4,6 +4,7 @@ import com.college.certsystem.dto.Dtos;
 import com.college.certsystem.email.NotificationCoordinator;
 import com.college.certsystem.entity.CertificateRequest;
 import com.college.certsystem.entity.RequestMessage;
+import com.college.certsystem.entity.RequestStatus;
 import com.college.certsystem.entity.UserRole;
 import com.college.certsystem.exception.ForbiddenActionException;
 import com.college.certsystem.exception.ResourceNotFoundException;
@@ -68,8 +69,15 @@ public class ChatService {
     }
 
     private void ensureChatOpen(CertificateRequest req) {
-        if (req.getStatus().isRejected()) {
-            throw new WorkflowException("This request has been rejected. Communication is permanently read-only.");
+        RequestStatus st = req.getStatus();
+        if (st.isTerminal()) {
+            if (st == RequestStatus.ISSUED) {
+                throw new WorkflowException("This certificate request has been completed. Communication is now closed.");
+            }
+            if (st == RequestStatus.CANCELLED) {
+                throw new WorkflowException("This certificate request has been cancelled. Communication is now closed.");
+            }
+            throw new WorkflowException("This certificate request has been rejected. Communication is now closed.");
         }
     }
 

@@ -6,6 +6,112 @@
   const workspace = document.getElementById('signingWorkspace');
 
   let canvas, ctx, drawing = false, hasInk = false;
+  let activeMethod = 'draw'; // 'draw' | 'upload'
+  let uploadedPngDataUrl = null;
+  const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
+
+  function updateSignaturePreview() {
+    const box = document.getElementById('sigPreviewBox');
+    const img = document.getElementById('sigPreviewImg');
+    const src = activeMethod === 'draw'
+      ? (hasInk && canvas ? canvas.toDataURL('image/png') : null)
+      : uploadedPngDataUrl;
+
+    if (src) {
+      img.src = src;
+      box.style.display = 'block';
+    } else {
+      img.removeAttribute('src');
+      box.style.display = 'none';
+    }
+  }
+
+  function switchMethod(method) {
+    activeMethod = method;
+    const isDraw = method === 'draw';
+    document.getElementById('tabDrawBtn').classList.toggle('active', isDraw);
+    document.getElementById('tabDrawBtn').setAttribute('aria-selected', String(isDraw));
+    document.getElementById('tabUploadBtn').classList.toggle('active', !isDraw);
+    document.getElementById('tabUploadBtn').setAttribute('aria-selected', String(!isDraw));
+    document.getElementById('drawPanel').style.display = isDraw ? 'block' : 'none';
+    document.getElementById('uploadPanel').style.display = isDraw ? 'none' : 'block';
+    updateSignaturePreview();
+  }
+
+  function showUploadError(msg) {
+    const box = document.getElementById('uploadErrorBox');
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+
+  function clearUpload() {
+    uploadedPngDataUrl = null;
+    document.getElementById('sigFileInput').value = '';
+    document.getElementById('uploadActionsRow').style.display = 'none';
+    document.getElementById('uploadErrorBox').style.display = 'none';
+    updateSignaturePreview();
+  }
+
+  function handleUploadedFile(file) {
+    const errBox = document.getElementById('uploadErrorBox');
+    errBox.style.display = 'none';
+    if (!file) return;
+
+    const isPngName = /\.png$/i.test(file.name || '');
+    const isPngMime = !file.type || file.type === 'image/png';
+    if (!isPngName && file.type !== 'image/png') {
+      clearUpload();
+      showUploadError('Unsupported file format. Please upload a valid PNG (.png) image.');
+      return;
+    }
+    if (!isPngMime) {
+      clearUpload();
+      showUploadError('Only PNG images (image/png) are accepted.');
+      return;
+    }
+    if (file.size < 50 || file.size > MAX_UPLOAD_BYTES) {
+      clearUpload();
+      showUploadError('File size must be between 50 bytes and 2 MB.');
+      return;
+    }
+
+    // Verify 8-byte PNG magic header before reading data URL
+    const headerReader = new FileReader();
+    headerReader.onload = () => {
+      const bytes = new Uint8Array(headerReader.result);
+      const magic = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      const validMagic = bytes.length >= 8 && magic.every((b, idx) => bytes[idx] === b);
+      if (!validMagic) {
+        clearUpload();
+        showUploadError('The selected file is not a valid PNG image.');
+        return;
+      }
+
+      const dataReader = new FileReader();
+      dataReader.onload = () => {
+        const dataUrl = String(dataReader.result || '');
+        const probe = new Image();
+        probe.onload = () => {
+          if (probe.width < 10 || probe.height < 10) {
+            clearUpload();
+            showUploadError('Signature image is too small. Please upload a clearer PNG.');
+            return;
+          }
+          uploadedPngDataUrl = dataUrl;
+          document.getElementById('uploadFileName').textContent = `${file.name} (${Math.round(file.size / 1024)} KB · ${probe.width}×${probe.height}px)`;
+          document.getElementById('uploadActionsRow').style.display = 'flex';
+          updateSignaturePreview();
+        };
+        probe.onerror = () => {
+          clearUpload();
+          showUploadError('Unable to render the uploaded PNG image.');
+        };
+        probe.src = dataUrl;
+      };
+      dataReader.readAsDataURL(file);
+    };
+    headerReader.readAsArrayBuffer(file.slice(0, 8));
+  }
 
   function showInvalid(reason) {
     loadingBox.style.display = 'none';
@@ -56,7 +162,12 @@
       ctx.stroke();
       hasInk = true;
     };
-    const end = () => { drawing = false; };
+    const end = () => {
+      if (drawing) {
+        drawing = false;
+        updateSignaturePreview();
+      }
+    };
 
     canvas.addEventListener('mousedown', start);
     canvas.addEventListener('mousemove', move);
@@ -68,7 +179,32 @@
     document.getElementById('clearSigBtn').addEventListener('click', () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       hasInk = false;
+      updateSignaturePreview();
     });
+
+    document.getElementById('tabDrawBtn').addEventListener('click', () => switchMethod('draw'));
+    document.getElementById('tabUploadBtn').addEventListener('click', () => switchMethod('upload'));
+
+    const dropZone = document.getElementById('uploadDropZone');
+    const fileInput = document.getElementById('sigFileInput');
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files[0]) handleUploadedFile(fileInput.files[0]);
+    });
+    document.getElementById('replaceSigBtn').addEventListener('click', () => fileInput.click());
+    document.getElementById('removeSigBtn').addEventListener('click', clearUpload);
   }
 
   async function init() {
@@ -110,8 +246,17 @@
   }
 
   document.getElementById('approveBtn').addEventListener('click', async () => {
-    if (!hasInk) {
-      Api.toast('Please draw your signature before approving.', 'error');
+    const signatureDataUrl = activeMethod === 'draw'
+      ? (hasInk ? canvas.toDataURL('image/png') : null)
+      : uploadedPngDataUrl;
+
+    if (!signatureDataUrl) {
+      Api.toast(
+        activeMethod === 'draw'
+          ? 'Please draw your signature before approving.'
+          : 'Please upload a valid PNG signature image before approving.',
+        'error'
+      );
       return;
     }
     if (!confirm('Are you sure you want to approve and permanently attach your signature?')) return;
@@ -122,7 +267,7 @@
       const res = await Api.request(`/api/signing/${encodeURIComponent(token)}/approve`, {
         method: 'POST',
         body: {
-          signatureImageBase64: canvas.toDataURL('image/png'),
+          signatureImageBase64: signatureDataUrl,
           comments: document.getElementById('signComments').value.trim()
         }
       });

@@ -397,8 +397,9 @@ public class CertificateRequestService {
                 .orElse(null);
 
         boolean rejected = cr.getStatus().isRejected();
+        boolean readOnly = cr.getStatus().isTerminal();
         return new Dtos.CertificateRequestDetailDto(
-                cr.getId(), cr.getRequestNumber(), cr.getStatus().name(), rejected, rejected,
+                cr.getId(), cr.getRequestNumber(), cr.getStatus().name(), rejected, readOnly,
                 cr.isContentLocked(), cr.getContentVersion(),
                 studentService.toDto(cr.getStudent()),
                 cr.getCertificateType().getId(), cr.getCertificateType().getName(), cr.getCertificateType().getCode(),

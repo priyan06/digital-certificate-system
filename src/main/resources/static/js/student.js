@@ -215,14 +215,6 @@ const StudentApp = (() => {
       updates.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       const latestUpdates = updates.slice(0, 5);
 
-      // Update notification bell badge
-      const notifBadge = document.getElementById('stuNotifBadge');
-      if (notifBadge) {
-        const badgeCount = actionRequiredCount > 0 ? actionRequiredCount : 0;
-        notifBadge.textContent = badgeCount > 99 ? '99+' : String(badgeCount);
-        notifBadge.classList.toggle('hidden', badgeCount === 0);
-      }
-
       // 4 Primary KPI Cards (no double-counting; no separate Approved/Rejected cards)
       const kpis = [
         { label: 'Total Requests', value: allStudentRequests.length, hint: 'All submitted requests', icon: ICONS.fileText, color: 'blue' },
@@ -576,6 +568,13 @@ const StudentApp = (() => {
         <div class="form-row">
           <div class="card" style="padding:14px;">
             <h4 style="margin:0 0 10px;">Communication History</h4>
+            ${r.readOnly ? `<div class="alert alert-info" style="margin-bottom:10px; font-size:0.82rem;">${
+              r.status === 'ISSUED'
+                ? 'This certificate request has been completed. Communication is now closed.'
+                : r.status === 'CANCELLED'
+                  ? 'This certificate request has been cancelled. Communication is now closed.'
+                  : 'This certificate request has been rejected. Communication is now closed.'
+            }</div>` : ''}
             <div class="chat-box">
               ${r.messages.length ? r.messages.map(m => `
                 <div class="chat-msg ${m.systemMessage ? 'system' : (m.senderRole === 'ADMIN' ? 'admin' : 'student')}">
@@ -588,7 +587,10 @@ const StudentApp = (() => {
               <div style="display:flex; gap:8px;">
                 <input id="stuChatInput" placeholder="Reply to administrator..."/>
                 <button class="btn btn-primary btn-sm" onclick="StudentApp.sendChat(${r.id})">Send</button>
-              </div>` : '<small style="color:var(--danger);">Rejected requests are read-only. Replies are disabled.</small>'}
+              </div>` : `
+              <div style="display:flex; gap:8px;">
+                <textarea rows="2" disabled readonly placeholder="Communication is closed for this request." style="resize:none; min-height:44px;"></textarea>
+              </div>`}
           </div>
           <div class="card" style="padding:14px;">
             <h4 style="margin:0 0 10px;">Request Timeline</h4>
@@ -905,18 +907,6 @@ const StudentApp = (() => {
       if (overlay) overlay.classList.toggle('open');
     });
     if (overlay) overlay.addEventListener('click', closeSidebar);
-
-    const notifBtn = document.getElementById('stuNotifBtn');
-    if (notifBtn) {
-      notifBtn.addEventListener('click', () => {
-        const card = document.getElementById('stuUpdatesCard');
-        if (document.getElementById('view-dashboard').classList.contains('active') && card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          switchView('dashboard');
-        }
-      });
-    }
 
     const progSel = document.getElementById('stuProgressSelect');
     if (progSel) {

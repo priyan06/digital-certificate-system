@@ -2,6 +2,7 @@ package com.college.certsystem;
 
 import com.college.certsystem.dto.Dtos;
 import com.college.certsystem.entity.*;
+import com.college.certsystem.exception.ApiException;
 import com.college.certsystem.exception.ForbiddenActionException;
 import com.college.certsystem.exception.WorkflowException;
 import com.college.certsystem.repository.*;
@@ -26,16 +27,23 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 class CertificateWorkflowIntegrationTest {
 
-    // Minimal valid 1x1 transparent PNG
-    private static final String SAMPLE_PNG = "data:image/png;base64," + Base64.getEncoder().encodeToString(new byte[]{
-            (byte)0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0x00,0x00,0x00,0x0D,0x49,0x48,0x44,0x52,
-            0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,0x08,0x06,0x00,0x00,0x00,0x1F,0x15,(byte)0xC4,
-            (byte)0x89,0x00,0x00,0x00,0x0D,0x49,0x44,0x41,0x54,0x78,(byte)0x9C,0x63,0x60,0x60,0x60,
-            0x60,0x00,0x00,0x00,0x05,0x00,0x01,0x0D,0x0A,0x2D,(byte)0xB4,0x00,0x00,0x00,0x00,0x49,
-            0x45,0x4E,0x44,(byte)0xAE,0x42,0x60,(byte)0x82,
-            // pad slightly over 100 bytes for signature size check
-            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-    });
+    // Real 40x20 transparent PNG for signature pad & upload tests
+    private static final String SAMPLE_PNG = createValidTestPng();
+
+    private static String createValidTestPng() {
+        try {
+            var img = new java.awt.image.BufferedImage(40, 20, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            var g = img.createGraphics();
+            g.setColor(java.awt.Color.BLUE);
+            g.drawLine(4, 10, 36, 10);
+            g.dispose();
+            var baos = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(img, "png", baos);
+            return "data:image/png;base64," + Base64.getEncoder().encodeToString(baos.toByteArray());
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     @Autowired private CertificateTypeRepository typeRepository;
     @Autowired private CertificateTemplateRepository templateRepository;
@@ -140,6 +148,13 @@ class CertificateWorkflowIntegrationTest {
         Dtos.IssuedCertificateDto issued = issuanceService.issueCertificate(req.id(), "admin@test.edu", "127.0.0.1");
         assertNotNull(issued.certificateNumber());
         assertEquals("ISSUED", issued.status());
+        assertTrue(requestService.getDetail(req.id()).readOnly());
+
+        // Communication locked for ISSUED requests (both Admin and Student)
+        assertThrows(WorkflowException.class, () ->
+                chatService.postAdminMessage(req.id(), "Admin", "admin@test.edu", "Late comment"));
+        assertThrows(WorkflowException.class, () ->
+                chatService.postStudentMessage(req.id(), student1.id(), "Late reply"));
 
         // Public verification returns VALID
         Dtos.VerificationResponse valid = verificationService.verify(issued.certificateNumber());
@@ -232,6 +247,36 @@ class CertificateWorkflowIntegrationTest {
         assertFalse(signatureService.loadSigningContext(expired.rawToken()).valid());
         assertThrows(WorkflowException.class, () ->
                 signatureService.approve(expired.rawToken(), new Dtos.SigningApproveRequest(SAMPLE_PNG, ""), "127.0.0.1", "JUnit"));
+    }
+
+    @Test
+    void invalidOrFakePngSignatureIsRejected() {
+        Dtos.CertificateRequestDetailDto req = requestService.submitRequest(
+                student1.id(),
+                new Dtos.SubmitCertificateRequest(bonafideType.getId(), Map.of("purpose", "Audit")),
+                "127.0.0.1");
+        requestService.startAdminReview(req.id(), "admin@test.edu", "127.0.0.1");
+        requestService.startSigningWorkflow(req.id(),
+                new Dtos.StartWorkflowRequest(
+                        new Dtos.SignatoryInput("S1", "HOD", "s1p@college.edu"),
+                        new Dtos.SignatoryInput("S2", "Dean", "s2p@college.edu"),
+                        null),
+                "admin@test.edu", "127.0.0.1");
+
+        CertificateSignatory s1 = signatoryRepository.findByRequestIdAndSignatoryOrder(req.id(), 1).orElseThrow();
+        TokenService.IssuedToken t1 = tokenService.issueToken(requestRepositoryRef(req.id()), s1);
+
+        // Non-PNG JPEG prefix
+        assertThrows(ApiException.class, () ->
+                signatureService.approve(t1.rawToken(), new Dtos.SigningApproveRequest("data:image/jpeg;base64,/9j/4AAQ", ""), "127.0.0.1", "JUnit"));
+
+        // Fake PNG magic header followed by garbage bytes
+        byte[] fakePng = new byte[150];
+        fakePng[0] = (byte) 0x89; fakePng[1] = 0x50; fakePng[2] = 0x4E; fakePng[3] = 0x47;
+        fakePng[4] = 0x0D; fakePng[5] = 0x0A; fakePng[6] = 0x1A; fakePng[7] = 0x0A;
+        String fakeDataUrl = "data:image/png;base64," + Base64.getEncoder().encodeToString(fakePng);
+        assertThrows(ApiException.class, () ->
+                signatureService.approve(t1.rawToken(), new Dtos.SigningApproveRequest(fakeDataUrl, ""), "127.0.0.1", "JUnit"));
     }
 
     @Autowired private CertificateRequestRepository rawRequestRepo;

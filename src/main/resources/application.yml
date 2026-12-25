@@ -14,7 +14,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/cert_system?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:}
+    password: ${DB_PASSWORD:Priyan@123}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -56,7 +56,7 @@ app:
     email: ${ADMIN_EMAIL:demomailzxcvbnm@gmail.com}
     # Supply BCrypt hash via ADMIN_PASSWORD_HASH OR plaintext via ADMIN_PASSWORD in environment
     password-hash: ${ADMIN_PASSWORD_HASH:}
-    password: ${ADMIN_PASSWORD:123}
+    password: ${ADMIN_PASSWORD:}
 
   certificate:
     number-prefix: ${CERT_NUMBER_PREFIX:SXIT-CERT}

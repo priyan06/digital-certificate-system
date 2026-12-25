@@ -62,15 +62,51 @@
 
       <div class="card">
         <div class="card-header">
-          <h3>Electronic Handwritten Signature</h3>
-          <button type="button" class="btn btn-outline btn-sm" id="clearSigBtn">Clear &amp; Redraw</button>
+          <h3>Electronic Signature</h3>
         </div>
-        <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0;">
-          Please draw your handwritten signature in the box below using your mouse, trackpad, or touch screen.
-          <em>Note: This captures an electronic handwritten signature associated with this request.</em>
-        </p>
-        <div class="sig-pad-wrap">
-          <canvas id="signatureCanvas" width="520" height="190"></canvas>
+
+        <div class="sig-method-switch" role="tablist" aria-label="Signature Method">
+          <button type="button" class="sig-method-btn active" id="tabDrawBtn" role="tab" aria-selected="true">Draw Signature</button>
+          <button type="button" class="sig-method-btn" id="tabUploadBtn" role="tab" aria-selected="false">Upload Signature (PNG)</button>
+        </div>
+
+        <!-- Option A: Draw Signature -->
+        <div id="drawPanel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <p style="font-size:0.86rem; color:var(--text-muted); margin:0;">
+              Draw your handwritten signature below using mouse, touch screen, or stylus.
+            </p>
+            <button type="button" class="btn btn-outline btn-sm" id="clearSigBtn">Clear &amp; Redraw</button>
+          </div>
+          <div class="sig-pad-wrap">
+            <canvas id="signatureCanvas" width="520" height="190"></canvas>
+          </div>
+        </div>
+
+        <!-- Option B: Upload Signature (PNG) -->
+        <div id="uploadPanel" style="display:none;">
+          <div id="uploadDropZone" class="sig-upload-zone" tabindex="0">
+            <input type="file" id="sigFileInput" accept="image/png,.png" style="display:none;"/>
+            <div style="font-weight:600; color:var(--navy); margin-bottom:4px;">Click to choose or drag &amp; drop a PNG signature image</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">PNG only (.png) &middot; Transparent background supported &middot; Max 2 MB</div>
+          </div>
+          <div id="uploadErrorBox" class="alert alert-danger" style="display:none; margin-top:10px; margin-bottom:0;"></div>
+          <div id="uploadActionsRow" style="display:none; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+            <span id="uploadFileName" style="font-size:0.82rem; color:var(--text-muted); flex:1;"></span>
+            <button type="button" class="btn btn-outline btn-sm" id="replaceSigBtn">Replace</button>
+            <button type="button" class="btn btn-danger btn-sm" id="removeSigBtn">Remove</button>
+          </div>
+        </div>
+
+        <!-- Live Signature Preview -->
+        <div id="sigPreviewBox" class="sig-preview-box" style="display:none;">
+          <div class="sig-preview-header">
+            <span>Signature Preview (Clean White Background)</span>
+            <span class="badge badge-success">Ready to Submit</span>
+          </div>
+          <div class="sig-preview-stage">
+            <img id="sigPreviewImg" alt="Selected Signature Preview"/>
+          </div>
         </div>
 
         <div class="form-group" style="margin-top:16px;">
