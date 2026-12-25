@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital Certificate Portal</title>
-  <link rel="stylesheet" href="/css/main.css"/>
+  <link rel="stylesheet" href="/css/main.css" />
 </head>
+
 <body class="hero-page">
   <header class="hero-nav">
     <div class="brand-row">
-      <img src="/images/college-logo.svg" alt="College Crest"/>
+      <img src="/images/college-logo.svg" alt="College Crest" />
       <div>
         <div class="brand-title" id="collegeNameNav">College Certificate Portal</div>
         <div class="brand-sub">Official Digital Certificate Request &amp; Verification System</div>
@@ -24,35 +26,95 @@
   <main class="hero-body">
     <div class="hero-grid">
       <div>
-        <h1 class="hero-h1">Secure, Two-Signature <span>Digital Certificates</span> for Our College</h1>
+        <h1 class="hero-h1">Your College Certificates, <span>Made Simple.</span></h1>
         <p class="hero-p">
-          Request from 15 official college certificate templates, track every review and sequential staff signature in real time, download tamper-evident QR-verified PDFs, and verify authenticity publicly without logging in.
+          Apply for official college certificates online, track your application status, and receive approved
+          certificates without repeated visits to the college office.
         </p>
         <div class="hero-actions">
-          <a href="/login" class="btn btn-gold" style="padding:12px 24px; font-size:0.95rem;">Access Portal</a>
-          <a href="/verify" class="btn btn-outline-light" style="padding:12px 24px; font-size:0.95rem;">Public QR / Number Verification</a>
+          <a href="/login" class="btn btn-gold" style="padding:12px 24px; font-size:0.95rem;">Apply for a
+            Certificate</a>
+          <a href="/verify" class="btn btn-outline-light" style="padding:12px 24px; font-size:0.95rem;">Verify a
+            Certificate</a>
         </div>
       </div>
       <div class="hero-features">
-        <h3>Platform Highlights</h3>
+        <h3>Student Services</h3>
         <ul>
-          <li>15 Predefined Read-Only Official Certificate Templates</li>
-          <li>Strict Sequential Two-Staff Handwritten Signature Workflow</li>
-          <li>One-Time, Expiring, Hashed Email Signing Links (No Staff Login)</li>
-          <li>Request-Specific Admin &amp; Student Chat with Full Audit Timeline</li>
-          <li>Exact Preview-to-PDF Rendering with Embedded QR Verification</li>
-          <li>Public Instant Verification: VALID, REVOKED, or INVALID</li>
-          <li>Powered by Resend HTTPS Email API (Zero SMTP)</li>
+          <li>15 official college certificate services available.</li>
+          <li>Apply for Bonafide, Course Completion, Conduct and other certificates.</li>
+          <li>Track your application and approval status online.</li>
+          <li>Receive updates when additional information is required.</li>
+          <li>Get certificates after the required approvals.</li>
+          <li>Download issued certificates anytime.</li>
+          <li>Verify certificate authenticity online.</li>
         </ul>
       </div>
     </div>
   </main>
 
+  <!-- <section class="hero-below">
+    <div class="hero-stats-grid" id="publicStatsSection" style="display:none;">
+      <div class="hero-stat-card">
+        <div class="hero-stat-val" id="statTypes">—</div>
+        <div class="hero-stat-lbl">Certificate Types Available</div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-val" id="statTotal">—</div>
+        <div class="hero-stat-lbl">Total Applications Received</div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-val" id="statReview">—</div>
+        <div class="hero-stat-lbl">Applications Under Review</div>
+      </div>
+      <div class="hero-stat-card">
+        <div class="hero-stat-val" id="statIssued">—</div>
+        <div class="hero-stat-lbl">Certificates Successfully Issued</div>
+      </div>
+    </div>
+
+    <div class="how-section">
+      <h2>How It Works</h2>
+      <div class="how-grid">
+        <div class="how-step">
+          <span class="how-num">1</span>
+          <h4>Choose Certificate</h4>
+          <p>Browse the available certificate types.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">2</span>
+          <h4>Submit Application</h4>
+          <p>Fill in the required details and submit your request.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">3</span>
+          <h4>Track Progress</h4>
+          <p>Follow the application and approval progress.</p>
+        </div>
+        <div class="how-step">
+          <span class="how-num">4</span>
+          <h4>Download Certificate</h4>
+          <p>Download your certificate after approval and issuance.</p>
+        </div>
+      </div>
+    </div>
+  </section> -->
+
   <script src="/js/api.js"></script>
   <script>
     Api.request('/api/auth/config').then(cfg => {
       if (cfg.collegeName) document.getElementById('collegeNameNav').textContent = cfg.collegeName;
-    }).catch(() => {});
+    }).catch(() => { });
+
+    Api.request('/api/public/stats').then(s => {
+      if (!s || typeof s.certificateTypesAvailable !== 'number') return;
+      document.getElementById('statTypes').textContent = s.certificateTypesAvailable;
+      document.getElementById('statTotal').textContent = s.totalApplicationsReceived;
+      document.getElementById('statReview').textContent = s.applicationsUnderReview;
+      document.getElementById('statIssued').textContent = s.certificatesIssued;
+      document.getElementById('publicStatsSection').style.display = 'grid';
+    }).catch(() => { });
   </script>
 </body>
+
 </html>

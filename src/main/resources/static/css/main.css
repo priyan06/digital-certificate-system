@@ -95,6 +95,93 @@ a:hover { text-decoration: underline; }
 .hero-features ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; font-size: 0.94rem; }
 .hero-features li::before { content: "✓ "; color: #4ade80; font-weight: 700; }
 
+.hero-below {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 6% 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.hero-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.hero-stat-card {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 12px;
+  padding: 16px 18px;
+  backdrop-filter: blur(6px);
+}
+.hero-stat-val {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #f8d66d;
+  line-height: 1.15;
+}
+.hero-stat-lbl {
+  font-size: 0.82rem;
+  opacity: 0.86;
+  margin-top: 4px;
+}
+.how-section {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  padding: 24px 26px;
+}
+.how-section h2 {
+  margin: 0 0 18px;
+  font-size: 1.15rem;
+  color: #f8d66d;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.how-step {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 16px;
+}
+.how-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--navy-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.how-step h4 {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+  color: #fff;
+}
+.how-step p {
+  margin: 0;
+  font-size: 0.84rem;
+  opacity: 0.84;
+  line-height: 1.45;
+}
+@media (max-width: 900px) {
+  .hero-stats-grid, .how-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .hero-stats-grid, .how-grid { grid-template-columns: 1fr; }
+}
+
 .auth-page {
   min-height: 100vh;
   display: flex;
