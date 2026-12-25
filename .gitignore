@@ -7,3 +7,6 @@ data/
 .vscode/
 .DS_Store
 Thumbs.db
+instabox-proxy-ca.crt
+.runtime-env
+storage/
